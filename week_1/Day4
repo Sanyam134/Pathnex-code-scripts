@@ -35,7 +35,7 @@ resource "aws_instance" "PAthnexEC2" {
     }
 }
 
-## * Kubernetes - Create ClusterIP Service
+## * Kubernetes - Create ClusterIP Service *
 
 apiVersion: v1
 kind: Service
