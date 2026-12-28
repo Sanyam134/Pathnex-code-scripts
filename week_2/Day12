@@ -1,0 +1,97 @@
+# Day 12 - File Content, RDS Skeleton, Rolling Updates, Backup
+
+## * Ansible - File with content ensure
+
+---
+  - name: Create config file for Pathnex
+    hosts: all
+    become: yes
+
+    tasks:
+      - name: Write content to file
+        copy: 
+          dest: /etc/pathnex.conf
+          content: |
+             Welcome to Pathnex DevOps Training
+             Today is Day 12
+
+## * Kubernetes - Rolling Update Strategy 
+
+apiVersion: apps/v1
+kind: deployment
+metadata: 
+ name: pathnex-rolling
+spec:
+ replicas: 3
+ strategy: 
+   type: RollingUpdate
+   rollingUpdate:
+     maxSurge: 1
+     maxUnavailable: 1
+ selector:
+   matchLabels:
+     app: roll
+ template:
+   metadata:
+     labels:
+       app: roll
+    spec:
+      containers:
+        - name: web
+          image: nginx
+
+## * Shell Script - Backup Directory
+
+#!?bin/bash
+
+SOURCE = "/var/log"
+DEST = "/backup/pathnex-$(date +%F).tar.gz"
+
+tar -czf $DEST $SOURCE
+echo "backup created at: $DEST
+
+
+# Multi-branch Pipelines
+
+## * Jenkins Pipelines - Multi-branch
+
+pipeline {
+    agent any
+    environment {
+        INSTITUTE_NAME = "Pathnex"
+    }
+    stages{
+        stage("Checkout"){
+            steps {
+                checkout scm
+            }
+        }
+        stage("Build"){
+            steps {
+                sh "mvn clean compile"
+            }
+        }
+    }
+}
+
+## * Gutlab CI - Branch Specific Jobs
+
+stages: 
+  - build
+
+build-main:
+  stage: build
+  image: maven:3.8.1-jdk-17
+  script:
+    - mvn clean compile
+  only:
+    - main
+
+build-dev:
+  stage: build
+  image: maven:3.8.1-jdk-17
+  script:
+    - mvn clean compile
+  only: 
+    - dev
+    
