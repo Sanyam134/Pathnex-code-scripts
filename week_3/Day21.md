@@ -117,9 +117,11 @@ deploy-staging:
  image: alpine:latest
  script:
   - echo "Deploying on staging"
+ when: manual
 
 deploy-prod:
  stage: deploy
  image: alpine:latest
  script:
   - echo "Deploying on Prod"
+ when: manual
